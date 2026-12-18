@@ -12,7 +12,7 @@ Files in `/workspace/kilo-lab/resale-packing-slip-cli`:
 - `resale_slip/storage.py` — local JSON storage (`data/orders.json` by default)
 - `resale_slip/slips.py` — printable HTML packing slip renderer
 - `resale_slip/invoices.py` — printable HTML invoice renderer with order total
-- `tests/test_storage.py`, `tests/test_templates.py`, `tests/test_cli.py` — 14 pytest tests
+- `tests/test_storage.py`, `tests/test_templates.py`, `tests/test_cli.py` — 18 pytest tests
 - `pyproject.toml` — project metadata and `resale-slip` console script entry point
 - `LICENSE` — MIT License, Copyright (c) 2026 Asdale Dynamics, LLC
 - `README.md` — usage instructions with copy-paste commands, credits Asdale Dynamics, LLC
@@ -29,6 +29,7 @@ pip install -e .
 # Add an order (repeat --item for multiple lines: title|sku|quantity|price|condition)
 resale-slip order-add --platform ebay --order-id ORD-001 --buyer "Jamie Ruiz" \
   --item "The Massive AI Manual|BK-001|1|19.99|Like New" \
+  --item "Ceramic Mug|MU-02|2|8.50|Good" \
   --notes "Thanks for your order!"
 
 # List orders
@@ -54,14 +55,14 @@ pytest
 
 ## Verification results
 
-- `pytest`: 14 passed (storage round-trip, duplicate rejection, slip/invoice HTML rendering, HTML escaping, missing-order error, CLI add/list/render end-to-end via subprocess)
-- Manual CLI run confirmed: order-add, order-list, slip `--out`, invoice `--out`, and HTML file contents all correct
+- `pytest`: 18 passed (storage round-trip, duplicate rejection, slip/invoice HTML rendering, HTML escaping, missing-order error, invalid item format, invalid quantity, missing item, ship_date default, CLI add/list/render end-to-end via subprocess)
+- Manual CLI run confirmed: order-add, order-list, slip `--out`, invoice `--out`, ship_date defaults to today, HTML file contents all correct
 - Python 3.13.5, pytest 9.1.1
 
 ## Known gaps
 
-- `ship_date` is optional and defaults to blank; no separate ship-date validation
 - No edit/delete commands for stored orders (orders are append-only; duplicate order IDs per platform are rejected)
 - No tax, shipping, or currency handling beyond item price totals
 - Single JSON file storage with no concurrent-write locking
 - Printing requires opening the HTML file in a browser and using the print button or Ctrl+P
+- Item delimiter is `|`, so titles/SKUs containing `|` would break parsing

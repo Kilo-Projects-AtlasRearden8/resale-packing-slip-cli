@@ -123,3 +123,75 @@ def test_slip_missing_order_errors(tmp_path):
     result = run_cli("slip", "--platform", "ebay", "--order-id", "DOESNOTEXIST", data_dir=data_dir)
     assert result.returncode == 1
     assert "not found" in result.stderr
+
+
+def test_invalid_item_format_errors(tmp_path):
+    data_dir = str(tmp_path / "data")
+    result = run_cli(
+        "order-add",
+        "--platform",
+        "ebay",
+        "--order-id",
+        "ORD-BAD",
+        "--buyer",
+        "B",
+        "--item",
+        "Not enough fields",
+        data_dir=data_dir,
+    )
+    assert result.returncode != 0
+    assert "Invalid item" in result.stderr
+
+
+def test_invalid_quantity_errors(tmp_path):
+    data_dir = str(tmp_path / "data")
+    result = run_cli(
+        "order-add",
+        "--platform",
+        "ebay",
+        "--order-id",
+        "ORD-QTY",
+        "--buyer",
+        "B",
+        "--item",
+        "Thing|SKU-1|notanumber|5.00|New",
+        data_dir=data_dir,
+    )
+    assert result.returncode != 0
+    assert "Invalid quantity" in result.stderr
+
+
+def test_missing_item_errors(tmp_path):
+    data_dir = str(tmp_path / "data")
+    result = run_cli(
+        "order-add",
+        "--platform",
+        "ebay",
+        "--order-id",
+        "ORD-NOITEM",
+        "--buyer",
+        "B",
+        data_dir=data_dir,
+    )
+    assert result.returncode != 0
+
+
+def test_ship_date_defaults_to_today(tmp_path):
+    from datetime import date
+
+    data_dir = str(tmp_path / "data")
+    run_cli(
+        "order-add",
+        "--platform",
+        "amazon",
+        "--order-id",
+        "ORD-SD",
+        "--buyer",
+        "B",
+        "--item",
+        "Thing|SKU-1|1|5.00|New",
+        data_dir=data_dir,
+    )
+    listed = run_cli("order-list", data_dir=data_dir)
+    assert listed.returncode == 0
+    assert date.today().isoformat() in listed.stdout

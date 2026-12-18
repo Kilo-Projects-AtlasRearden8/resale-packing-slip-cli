@@ -99,7 +99,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             items=items,
             notes=args.notes,
             created_at=args.created_at or date.today().isoformat(),
-            ship_date=args.ship_date,
+            ship_date=args.ship_date or date.today().isoformat(),
         )
         try:
             storage.add(order)
